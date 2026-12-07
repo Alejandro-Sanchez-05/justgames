@@ -146,7 +146,7 @@
       var box = el('div', 'auth');
       if (user) {
         var out = el('button', 'linklike', 'Sign out'); out.type = 'button';
-        out.addEventListener('click', function () { API.auth.signOut(); location.reload(); });
+        out.addEventListener('click', function () { out.disabled = true; API.auth.signOut().then(function () { location.reload(); }); });   // wait for the server to clear the cookie before reloading
         box.append(link('@' + user.username, 'Profile.html', 'user'), link('New post', 'New Post.html', 'btn sm'), out);
       } else {
         box.append(link('Sign in', 'Sign In.html#signin', 'btn sm ghost'), link('Create account', 'Sign In.html#signup', 'btn sm'));

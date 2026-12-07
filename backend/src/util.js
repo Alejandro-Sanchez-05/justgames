@@ -10,7 +10,7 @@ const readCookies = req => {
 };
 const setCookie = (req, res, name, value, maxAgeSec) =>
   res.append('Set-Cookie', `${name}=${encodeURIComponent(value)}; Max-Age=${maxAgeSec}; Path=/; HttpOnly; SameSite=Lax${req.secure ? '; Secure' : ''}`);
-const clearCookie = (res, name) => res.append('Set-Cookie', `${name}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`);
+const clearCookie = (req, res, name) => res.append('Set-Cookie', `${name}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${req.secure ? '; Secure' : ''}`);
 
 // Validates a text field and returns it trimmed, or throws a 400 with a friendly message.
 function text(v, min, max, what) {
