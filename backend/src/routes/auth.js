@@ -40,7 +40,7 @@ module.exports = ({ db, secret, limiter }) => {
     res.json({ user: pub(u), token });
   });
 
-  r.post('/auth/signout', (_req, res) => { clearCookie(res, 'jg_token'); res.json({ ok: true }); });
+  r.post('/auth/signout', (req, res) => { clearCookie(req, res, 'jg_token'); res.json({ ok: true }); });
 
   // READ the profile: only ever the caller's own data
   r.get('/me/overview', async (req, res) => {
