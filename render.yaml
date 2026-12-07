@@ -1,0 +1,16 @@
+# Render Blueprint: describes the web service so Render can create it automatically.
+services:
+  - type: web
+    name: justgames
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # paste the Neon connection string in the Render dashboard

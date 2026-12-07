@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="Style.css">
+        <title>Listing</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Just Games: gaming news, forums, videos and a community marketplace.">
+        <script src="js/api.js" defer></script>
+        <script src="js/site.js" defer></script>
+    </head>
+    <body>
+        <!-- SVG filter that physically bulges the screen content outward from center,
+             like light bending through curved CRT glass -->
+        <svg width="0" height="0" style="position:absolute">
+            <filter id="crt-bulge" color-interpolation-filters="sRGB" x="-30%" y="-30%" width="160%" height="160%">
+                <feImage id="crt-bulge-map" result="dispMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none"/>
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="130" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </svg>
+
+        <div class="crt-monitor">
+            <header>
+                <div class="container nav-wrap">
+                    <a class="brand" href="Index.html">Just Games</a>
+                    <nav>
+                        <ul class="horizontal-group">
+                            <li><a href="Index.html">Home</a></li>
+                        <li><a href="Feed.html">Feed</a></li>
+                            <li><a href="News.html">News</a></li>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Games for Sale.html" class="active" aria-current="page">Games for sale</a></li>
+                            <li><a href="Videos.html">Videos</a></li>
+                            <li><a href="About Us.html">Our Story</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </header>
+            <div class="crt-bulge">
+                <section class="hero">
+                    <div class="container">
+                        <h1 id="p-title">Loading&hellip;</h1>
+                        <p id="p-meta"></p>
+                    </div>
+                </section>
+                <main class="container product-page">
+                    <a class="back-link" href="Games for Sale.html">&larr; Back to listings</a>
+                    <div class="product">
+                        <div class="card product-media"><img id="p-img" alt=""></div>
+                        <div class="card product-info">
+                            <p class="price" id="p-price"></p>
+                            <span class="tag" id="p-cond"></span>
+                            <dl class="specs" id="p-specs"></dl>
+                            <form class="form" id="inquiry-form">
+                                <label>Message the seller<textarea id="p-msg" rows="3" placeholder="Is this still available?" required></textarea></label>
+                                <p class="form-msg" role="alert"></p>
+                                <button class="btn" type="submit">Send message</button>
+                            </form>
+                        </div>
+                    </div>
+                    <section class="card" id="sec-about"><h2>About this item</h2><p id="p-about"></p></section>
+                    <section class="card" id="sec-notes"><h2>Seller notes</h2><p id="p-notes"></p></section>
+                    <section class="card"><h2>Shipping and payment</h2><p>Shipping and payment are arranged directly with the seller. Online checkout isn&rsquo;t set up yet.</p></section>
+                    <h2 class="section-title">More listings</h2>
+                    <div class="feature-grid" id="p-related"></div>
+                </main>
+                <footer>
+                <div class="container footer-grid">
+                    <div><a class="brand" href="Index.html">Just Games</a>
+                        <p>News, forums and a marketplace for people who just love videogames.</p></div>
+                    <div><h4>Explore</h4><ul>
+                            <li><a href="Index.html">Home</a></li>
+                        <li><a href="Feed.html">Feed</a></li>
+                            <li><a href="News.html">News</a></li>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Games for Sale.html">Games for sale</a></li>
+                    </ul></div>
+                    <div><h4>Community</h4><ul>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Videos.html">Videos</a></li>
+                            <li><a href="About Us.html">Our Story</a></li>
+                        <li><a href="New Post.html">New post</a></li>
+                        <li><a href="Sell.html">Sell a game</a></li>
+                        <li><a href="Profile.html">Profile</a></li>
+                        <li><a href="Sign In.html">Sign in</a></li>
+                    </ul></div>
+                </div>
+                <p class="copyright">&copy; 2025 Just GamesLLC. all rights reserved</p>
+            </footer>
+            </div>
+            <div id="crt-overlay"></div>
+        </div>
+
+        <script>
+        // Builds the bulge map and keeps clicks lined up with what is drawn.
+        (function () {
+            var SIZE = 400, SCALE = 130, EXP = 3.4, REMAP = true;
+            var maxR = Math.sqrt(2) * SIZE / 2;
+
+            // Displacement (in px) that the filter applies at a position (u, v in 0..1) of the map.
+            // Same maths as the map below, so hit-testing can undo exactly what the filter did.
+            function disp(u, v) {
+                var dx = (u - 0.5) * SIZE, dy = (v - 0.5) * SIZE, r = Math.sqrt(dx * dx + dy * dy) / maxR;
+                var s = Math.pow(r, EXP), nx = r ? dx / (r * maxR) : 0, ny = r ? dy / (r * maxR) : 0;
+                return [SCALE * ((128 + nx * s * 127) / 255 - 0.5), SCALE * ((128 + ny * s * 127) / 255 - 0.5)];
+            }
+
+            var canvas = document.createElement('canvas');
+            canvas.width = canvas.height = SIZE;
+            var ctx = canvas.getContext('2d'), img = ctx.createImageData(SIZE, SIZE), c = SIZE / 2;
+            for (var y = 0; y < SIZE; y++) {
+                for (var x = 0; x < SIZE; x++) {
+                    var dx = x - c, dy = y - c, d = Math.sqrt(dx * dx + dy * dy) / maxR;
+                    var s = Math.pow(d, EXP), i = (y * SIZE + x) * 4;
+                    img.data[i]     = 128 + (d ? dx / (d * maxR) : 0) * s * 127;
+                    img.data[i + 1] = 128 + (d ? dy / (d * maxR) : 0) * s * 127;
+                    img.data[i + 2] = 128;
+                    img.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(img, 0, 0);
+
+            var map = document.getElementById('crt-bulge-map');
+            map.setAttributeNS('http://www.w3.org/1999/xlink', 'href', canvas.toDataURL());
+
+            var wrap = document.querySelector('.crt-bulge');
+            // Pin the map to the exact pixel size of the warped area so the maths above matches the screen.
+            function fit() {
+                var r = wrap.getBoundingClientRect();
+                map.setAttribute('x', 0); map.setAttribute('y', 0);
+                map.setAttribute('width', r.width); map.setAttribute('height', r.height);
+            }
+            fit();
+            if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+            // The filter moves pixels but not the clickable areas. Work out which element is actually
+            // drawn under the pointer, then click that one instead.
+            var CLICKABLE = 'a[href],button,input,textarea,select,summary,label';
+            function drawnUnder(e) {
+                if (getComputedStyle(wrap).filter === 'none') return null;   // curve is off (phones, ?plain): nothing to correct
+                var r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+                if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
+                var d = disp(x / r.width, y / r.height);
+                var t = document.elementFromPoint(e.clientX + d[0], e.clientY + d[1]);
+                return t && wrap.contains(t) ? t : null;
+            }
+            if (REMAP) {
+                document.addEventListener('click', function (e) {
+                    if (!e.isTrusted) return;
+                    var t = drawnUnder(e), a = t && t.closest(CLICKABLE);
+                    if (!a || a === (e.target.closest && e.target.closest(CLICKABLE))) return;
+                    e.preventDefault(); e.stopPropagation();
+                    if (a.matches('input,textarea,select')) a.focus(); else a.click();
+                }, true);
+                document.addEventListener('mousemove', function (e) {
+                    var t = drawnUnder(e), a = t && t.closest(CLICKABLE);
+                    wrap.style.cursor = !a ? 'default' : a.matches('input,textarea') ? 'text' : 'pointer';
+                });
+            }
+        })();
+        </script>
+        <script>
+        // Runs after the deferred api.js / site.js. All data comes from API.products (see api.js).
+        document.addEventListener('DOMContentLoaded', function () {
+            var $ = function (i) { return document.getElementById(i); };
+            var id = new URLSearchParams(location.search).get('item');
+            var money = function (n) { return '$' + n.toFixed(2); };
+            function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+            function relatedCard(p) {
+                var href = 'Product.html?item=' + p.id, c = el('div', 'card'), a = el('a'), img = el('img'), h = el('h3'), t = el('a', '', p.title), foot = el('div', 'card-foot');
+                a.href = href; if (p.image) { img.src = p.image; img.alt = p.title; img.loading = 'lazy'; a.appendChild(img); } else { a.appendChild(el('div', 'video-placeholder', 'No photo')); }
+                t.href = href; h.appendChild(t);
+                foot.appendChild(el('p', 'price', money(p.price)));
+                c.append(el('span', 'tag', p.platform), a, h, foot);
+                return c;
+            }
+            // The seller's own tools: edit the listing, mark it sold, delete it, and read buyers' messages.
+            function field(label, input) { var l = el('label', '', label); l.appendChild(input); return l; }
+            function managePanel(p) {
+                var form = el('form', 'card form'), price = el('input'), cond = el('select'), notes = el('textarea'), sold = el('input'), msg = el('p', 'form-msg'), bar = el('div', 'item-bar');
+                var save = el('button', 'btn', 'Save changes'), del = el('button', 'btn ghost', 'Delete listing'), inbox = el('div');
+                price.type = 'number'; price.step = '0.01'; price.min = '0'; price.value = p.price; price.required = true;
+                ['New', 'Like new', 'Used', 'Fair', 'For parts'].forEach(function (c) { var o = el('option', '', c); o.value = c; if (c === p.condition) o.selected = true; cond.appendChild(o); });
+                notes.rows = 4; notes.value = p.notes; notes.required = true; notes.minLength = 10; sold.type = 'checkbox'; sold.checked = p.sold;
+                save.type = 'submit'; del.type = 'button'; bar.append(save, del);
+                var sl = el('label', 'radio'); sl.append(sold, 'Mark as sold');
+                form.append(el('h3', '', 'Manage your listing'), field('Price (USD)', price), field('Condition', cond), field('Description', notes), sl, msg, bar, el('h3', '', 'Messages from buyers'), inbox);
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault(); save.disabled = true; msg.textContent = '';
+                    API.products.update(p.id, { price: price.value, condition: cond.value, description: notes.value, sold: sold.checked })
+                        .then(function (u) { msg.style.color = 'var(--color-secondary)'; msg.textContent = 'Saved.'; $('p-price').textContent = money(u.price); $('p-cond').textContent = u.condition; $('p-notes').textContent = u.notes; save.disabled = false; })
+                        .catch(function (err) { msg.style.color = ''; msg.textContent = err.userMessage || 'Could not save.'; save.disabled = false; });
+                });
+                del.addEventListener('click', function () {
+                    if (!window.confirm('Delete this listing? This cannot be undone.')) return;
+                    API.products.remove(p.id).then(function () { location.href = 'Games for Sale.html'; }).catch(function (err) { msg.textContent = err.userMessage || 'Could not delete.'; });
+                });
+                API.products.inquiries(p.id).then(function (list) {
+                    if (!list.length) inbox.appendChild(el('p', 'meta', 'No messages yet.'));
+                    list.forEach(function (m) { var r = el('div', 'row-item'); r.append(el('strong', '', 'u/' + m.from), el('span', 'meta', ' \u00b7 ' + JG.timeAgo(m.created)), el('p', '', m.message)); inbox.appendChild(r); });
+                });
+                return form;
+            }
+            Promise.all([API.products.get(id), API.products.list()]).then(function (r) {
+                var p = r[0];
+                if (!p) {
+                    $('p-title').textContent = 'Listing not found';
+                    $('p-meta').textContent = 'That item may have been sold or removed.';
+                    document.querySelector('.product-page').replaceChildren(Object.assign(el('a', 'back-link', '\u2190 Back to listings'), { href: 'Games for Sale.html' }));
+                    return;
+                }
+                document.title = p.title + ' \u2013 Games for Sale';
+                $('p-title').textContent = p.title;
+                $('p-meta').textContent = p.platform + ' \u00b7 ' + p.condition + ' \u00b7 Sold by ' + p.seller;
+                if (p.image) { $('p-img').src = p.image; $('p-img').alt = p.title; } else { $('p-img').replaceWith(el('div', 'video-placeholder', 'No photo yet')); }
+                $('p-price').textContent = money(p.price);
+                $('p-cond').textContent = p.condition;
+                [['Platform', p.platform], ['Format', p.format], ['Region', p.region], ['Age rating', p.rating], ['Condition', p.condition], ['Included', p.included], ['Seller', p.seller]]
+                    .forEach(function (row) { if (row[1]) { $('p-specs').append(el('dt', '', row[0]), el('dd', '', row[1])); } });
+                $('p-about').textContent = p.about; $('sec-about').hidden = !p.about; $('p-notes').textContent = p.notes;
+                r[1].filter(function (x) { return x.id !== p.id; }).slice(0, 3).forEach(function (x) { $('p-related').appendChild(relatedCard(x)); });
+
+                if (p.canEdit) { $('inquiry-form').replaceWith(managePanel(p)); return; }
+                var form = $('inquiry-form'), msg = form.querySelector('.form-msg');
+                if (!API.auth.user()) {
+                    var a = el('a', 'btn', 'Sign in to message the seller'); a.href = 'Sign In.html#signin';
+                    form.replaceChildren(a); return;
+                }
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    API.products.inquire(p.id, { message: $('p-msg').value })
+                        .then(function () { $('p-msg').value = ''; msg.style.color = 'var(--color-secondary)'; msg.textContent = 'Message sent to the seller.'; })
+                        .catch(function (err) { msg.style.color = ''; msg.textContent = err.userMessage || 'Something went wrong.'; });
+                });
+            });
+        });
+        </script>
+        <script>
+        // Friendly diagnostics. Adds ?plain to the address to switch the curved-screen effects off while troubleshooting.
+        if (/[?&]plain(=|&|$)/.test(location.search)) document.documentElement.className += ' plain';
+        window.addEventListener('load', function () {
+            var problems = [];
+            if (!window.API || !window.JG) problems.push('The scripts did not load. Make sure <code>js/api.js</code> and <code>js/site.js</code> are in a folder called <code>js</code> next to this page, then reload.');
+            else if (!(API.posts && API.posts.feed && API.reports && JG.reportButton)) problems.push('Your <code>js</code> files look out of date. Replace <code>js/api.js</code> and <code>js/site.js</code> with the latest versions.');
+            else { try { localStorage.setItem('jg:probe', '1'); localStorage.removeItem('jg:probe'); } catch (e) { problems.push('This browser is blocking local storage, so posts and accounts cannot be saved. Allow site data for this page or try another browser.'); } }
+            if (!problems.length) return;
+            var b = document.createElement('div'); b.className = 'site-warning'; b.setAttribute('role', 'alert'); b.innerHTML = problems.join('<br>');
+            document.body.insertBefore(b, document.body.firstChild);
+        });
+        </script>
+    </body>
+</html>

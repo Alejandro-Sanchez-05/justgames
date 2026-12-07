@@ -1,0 +1,19 @@
+✔ basic protections: health, 404, CSRF header, bad JSON (239.072494ms)
+✔ accounts and JWT: sign up, sign in, sign out, validation (594.055938ms)
+✔ posts: full CRUD with ownership rules (346.426481ms)
+✔ comments: full CRUD and anonymous tags (362.337175ms)
+✔ anonymous posting: allowed, throttled, no votes, tagged (464.216736ms)
+✔ votes: one vote per user, change, clear, ranking (427.052591ms)
+✔ feed: sorting, categories, search, sample data (357.180116ms)
+✔ listings: full CRUD, ownership, inquiries (497.921731ms)
+✔ reports: limits, snapshots, privacy (625.376125ms)
+✔ moderation: roles come from the database, bans block posting (869.05793ms)
+✔ profile privacy and rate limiting (2185.000756ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7110.686269

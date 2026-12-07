@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="Style.css">
+        <title>Profile</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Just Games: gaming news, forums, videos and a community marketplace.">
+        <script src="js/api.js" defer></script>
+        <script src="js/site.js" defer></script>
+    </head>
+    <body>
+        <!-- SVG filter that physically bulges the screen content outward from center,
+             like light bending through curved CRT glass -->
+        <svg width="0" height="0" style="position:absolute">
+            <filter id="crt-bulge" color-interpolation-filters="sRGB" x="-30%" y="-30%" width="160%" height="160%">
+                <feImage id="crt-bulge-map" result="dispMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none"/>
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="130" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </svg>
+
+        <div class="crt-monitor">
+            <header>
+                <div class="container nav-wrap">
+                    <a class="brand" href="Index.html">Just Games</a>
+                    <nav>
+                        <ul class="horizontal-group">
+                            <li><a href="Index.html">Home</a></li>
+                        <li><a href="Feed.html">Feed</a></li>
+                            <li><a href="News.html">News</a></li>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Games for Sale.html">Games for sale</a></li>
+                            <li><a href="Videos.html">Videos</a></li>
+                            <li><a href="About Us.html">Our Story</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </header>
+            <div class="crt-bulge">
+                <section class="hero">
+                    <div class="container">
+                        <h1 id="pf-name">Profile</h1>
+                        <p id="pf-meta"></p>
+                    </div>
+                </section>
+                <main class="container profile-page" data-requires-auth="view your profile">
+                    <div class="stat-grid" id="pf-stats"></div>
+                    <section class="card"><h2>Your posts</h2><div id="pf-posts"></div></section>
+                    <section class="card"><h2>Your comments</h2><div id="pf-comments"></div></section>
+                    <section class="card"><h2>Your game listings</h2><div id="pf-listings"></div><a class="btn" href="Sell.html">List a game</a></section>
+                    <p class="form-note">Posts and comments made while signed out aren&rsquo;t linked to your account, so they don&rsquo;t appear here.</p>
+                </main>
+                <footer>
+                <div class="container footer-grid">
+                    <div><a class="brand" href="Index.html">Just Games</a>
+                        <p>News, forums and a marketplace for people who just love videogames.</p></div>
+                    <div><h4>Explore</h4><ul>
+                            <li><a href="Index.html">Home</a></li>
+                        <li><a href="Feed.html">Feed</a></li>
+                            <li><a href="News.html">News</a></li>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Games for Sale.html">Games for sale</a></li>
+                    </ul></div>
+                    <div><h4>Community</h4><ul>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Videos.html">Videos</a></li>
+                            <li><a href="About Us.html">Our Story</a></li>
+                        <li><a href="New Post.html">New post</a></li>
+                        <li><a href="Sell.html">Sell a game</a></li>
+                        <li><a href="Profile.html">Profile</a></li>
+                        <li><a href="Sign In.html">Sign in</a></li>
+                    </ul></div>
+                </div>
+                <p class="copyright">&copy; 2025 Just GamesLLC. all rights reserved</p>
+            </footer>
+            </div>
+            <div id="crt-overlay"></div>
+        </div>
+
+        <script>
+        // Builds the bulge map and keeps clicks lined up with what is drawn.
+        (function () {
+            var SIZE = 400, SCALE = 130, EXP = 3.4, REMAP = true;
+            var maxR = Math.sqrt(2) * SIZE / 2;
+
+            // Displacement (in px) that the filter applies at a position (u, v in 0..1) of the map.
+            // Same maths as the map below, so hit-testing can undo exactly what the filter did.
+            function disp(u, v) {
+                var dx = (u - 0.5) * SIZE, dy = (v - 0.5) * SIZE, r = Math.sqrt(dx * dx + dy * dy) / maxR;
+                var s = Math.pow(r, EXP), nx = r ? dx / (r * maxR) : 0, ny = r ? dy / (r * maxR) : 0;
+                return [SCALE * ((128 + nx * s * 127) / 255 - 0.5), SCALE * ((128 + ny * s * 127) / 255 - 0.5)];
+            }
+
+            var canvas = document.createElement('canvas');
+            canvas.width = canvas.height = SIZE;
+            var ctx = canvas.getContext('2d'), img = ctx.createImageData(SIZE, SIZE), c = SIZE / 2;
+            for (var y = 0; y < SIZE; y++) {
+                for (var x = 0; x < SIZE; x++) {
+                    var dx = x - c, dy = y - c, d = Math.sqrt(dx * dx + dy * dy) / maxR;
+                    var s = Math.pow(d, EXP), i = (y * SIZE + x) * 4;
+                    img.data[i]     = 128 + (d ? dx / (d * maxR) : 0) * s * 127;
+                    img.data[i + 1] = 128 + (d ? dy / (d * maxR) : 0) * s * 127;
+                    img.data[i + 2] = 128;
+                    img.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(img, 0, 0);
+
+            var map = document.getElementById('crt-bulge-map');
+            map.setAttributeNS('http://www.w3.org/1999/xlink', 'href', canvas.toDataURL());
+
+            var wrap = document.querySelector('.crt-bulge');
+            // Pin the map to the exact pixel size of the warped area so the maths above matches the screen.
+            function fit() {
+                var r = wrap.getBoundingClientRect();
+                map.setAttribute('x', 0); map.setAttribute('y', 0);
+                map.setAttribute('width', r.width); map.setAttribute('height', r.height);
+            }
+            fit();
+            if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+            // The filter moves pixels but not the clickable areas. Work out which element is actually
+            // drawn under the pointer, then click that one instead.
+            var CLICKABLE = 'a[href],button,input,textarea,select,summary,label';
+            function drawnUnder(e) {
+                if (getComputedStyle(wrap).filter === 'none') return null;   // curve is off (phones, ?plain): nothing to correct
+                var r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+                if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
+                var d = disp(x / r.width, y / r.height);
+                var t = document.elementFromPoint(e.clientX + d[0], e.clientY + d[1]);
+                return t && wrap.contains(t) ? t : null;
+            }
+            if (REMAP) {
+                document.addEventListener('click', function (e) {
+                    if (!e.isTrusted) return;
+                    var t = drawnUnder(e), a = t && t.closest(CLICKABLE);
+                    if (!a || a === (e.target.closest && e.target.closest(CLICKABLE))) return;
+                    e.preventDefault(); e.stopPropagation();
+                    if (a.matches('input,textarea,select')) a.focus(); else a.click();
+                }, true);
+                document.addEventListener('mousemove', function (e) {
+                    var t = drawnUnder(e), a = t && t.closest(CLICKABLE);
+                    wrap.style.cursor = !a ? 'default' : a.matches('input,textarea') ? 'text' : 'pointer';
+                });
+            }
+        })();
+        </script>
+        <script>
+        // Runs after the deferred api.js / site.js. Guests never reach this: site.js swaps the page for a sign-in prompt.
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!API.auth.user()) return;
+            var $ = function (i) { return document.getElementById(i); };
+            function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+            function row(href, title, meta) { var r = el('div', 'row-item'), a = el('a', '', title); a.href = href; r.append(a, el('span', 'meta', meta)); return r; }
+            function fill(id, items, make, empty) {
+                var box = $(id); box.replaceChildren();
+                if (!items.length) box.appendChild(el('p', 'meta', empty));
+                items.forEach(function (i) { box.appendChild(make(i)); });
+            }
+            API.account.overview().then(function (o) {
+                $('pf-name').textContent = '@' + o.user.username;
+                $('pf-meta').textContent = o.user.joined ? 'Member since ' + new Date(o.user.joined).toLocaleDateString() : 'Member';
+                [['Posts', o.posts.length], ['Comments', o.comments.length], ['Post points', o.points], ['Listings', o.listings.length]].forEach(function (s) {
+                    var c = el('div', 'stat'); c.append(el('span', 'stat-n', String(s[1])), el('span', 'meta', s[0])); $('pf-stats').appendChild(c);
+                });
+                fill('pf-posts', o.posts, function (p) { return row('Thread.html?post=' + p.id, p.title, p.score + ' points \u00b7 ' + p.comments + ' comments \u00b7 ' + JG.timeAgo(p.created)); }, 'No posts yet.');
+                fill('pf-comments', o.comments, function (c) { return row('Thread.html?post=' + c.postId, c.body.length > 90 ? c.body.slice(0, 90) + '\u2026' : c.body, 'on \u201c' + c.postTitle + '\u201d \u00b7 ' + JG.timeAgo(c.created)); }, 'No comments yet.');
+                fill('pf-listings', o.listings, function (l) { return row('Product.html?item=' + l.id, l.title, '$' + l.price.toFixed(2) + ' \u00b7 ' + l.platform); }, 'No listings yet.');
+            });
+        });
+        </script>
+        <script>
+        // Friendly diagnostics. Adds ?plain to the address to switch the curved-screen effects off while troubleshooting.
+        if (/[?&]plain(=|&|$)/.test(location.search)) document.documentElement.className += ' plain';
+        window.addEventListener('load', function () {
+            var problems = [];
+            if (!window.API || !window.JG) problems.push('The scripts did not load. Make sure <code>js/api.js</code> and <code>js/site.js</code> are in a folder called <code>js</code> next to this page, then reload.');
+            else if (!(API.posts && API.posts.feed && API.reports && JG.reportButton)) problems.push('Your <code>js</code> files look out of date. Replace <code>js/api.js</code> and <code>js/site.js</code> with the latest versions.');
+            else { try { localStorage.setItem('jg:probe', '1'); localStorage.removeItem('jg:probe'); } catch (e) { problems.push('This browser is blocking local storage, so posts and accounts cannot be saved. Allow site data for this page or try another browser.'); } }
+            if (!problems.length) return;
+            var b = document.createElement('div'); b.className = 'site-warning'; b.setAttribute('role', 'alert'); b.innerHTML = problems.join('<br>');
+            document.body.insertBefore(b, document.body.firstChild);
+        });
+        </script>
+    </body>
+</html>

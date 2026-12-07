@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="Style.css">
+        <title>Forums</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Just Games: gaming news, forums, videos and a community marketplace.">
+        <script src="js/api.js" defer></script>
+        <script src="js/site.js" defer></script>
+    </head>
+    <body>
+        <!-- SVG filter that physically bulges the screen content outward from center,
+             like light bending through curved CRT glass -->
+        <svg width="0" height="0" style="position:absolute">
+            <filter id="crt-bulge" color-interpolation-filters="sRGB" x="-30%" y="-30%" width="160%" height="160%">
+                <feImage id="crt-bulge-map" result="dispMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none"/>
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="130" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </svg>
+
+        <div class="crt-monitor">
+            <header>
+                <div class="container nav-wrap">
+                    <a class="brand" href="Index.html">Just Games</a>
+                    <nav>
+                        <ul class="horizontal-group">
+                            <li><a href="Index.html">Home</a></li>
+                        <li><a href="Feed.html">Feed</a></li>
+                            <li><a href="News.html">News</a></li>
+                            <li><a href="Forums.html" class="active" aria-current="page">Forums</a></li>
+                            <li><a href="Games for Sale.html">Games for sale</a></li>
+                            <li><a href="Videos.html">Videos</a></li>
+                            <li><a href="About Us.html">Our Story</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </header>
+            <div class="crt-bulge">
+                <section class="hero">
+                    <div class="container">
+                        <h1 id="t-title">Loading…</h1>
+                        <p id="t-meta"></p>
+                    </div>
+                </section>
+                <main class="container thread">
+                    <a class="back-link" href="Forums.html">← Back to Forums</a>
+                    <section class="card" id="op"></section>
+                    <h2 class="section-title">Replies (<span id="count">0</span>)</h2>
+                    <div id="replies"></div>
+                    <form class="card reply-form" id="reply-form">
+                        <h2>Join the discussion</h2>
+                        <textarea id="reply-text" rows="4" placeholder="Write your reply…" required></textarea>
+                        <p class="form-msg" role="alert"></p>
+                        <button class="btn" type="submit">Post reply</button>
+                    </form>
+                </main>
+                <footer>
+                <div class="container footer-grid">
+                    <div><a class="brand" href="Index.html">Just Games</a>
+                        <p>News, forums and a marketplace for people who just love videogames.</p></div>
+                    <div><h4>Explore</h4><ul>
+                            <li><a href="Index.html">Home</a></li>
+                        <li><a href="Feed.html">Feed</a></li>
+                            <li><a href="News.html">News</a></li>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Games for Sale.html">Games for sale</a></li>
+                    </ul></div>
+                    <div><h4>Community</h4><ul>
+                            <li><a href="Forums.html">Forums</a></li>
+                            <li><a href="Videos.html">Videos</a></li>
+                            <li><a href="About Us.html">Our Story</a></li>
+                        <li><a href="New Post.html">New post</a></li>
+                        <li><a href="Sell.html">Sell a game</a></li>
+                        <li><a href="Profile.html">Profile</a></li>
+                        <li><a href="Sign In.html">Sign in</a></li>
+                    </ul></div>
+                </div>
+                <p class="copyright">&copy; 2025 Just GamesLLC. all rights reserved</p>
+            </footer>
+            </div>
+            <div id="crt-overlay"></div>
+        </div>
+
+        <script>
+        // Builds the bulge map and keeps clicks lined up with what is drawn.
+        (function () {
+            var SIZE = 400, SCALE = 130, EXP = 3.4, REMAP = true;
+            var maxR = Math.sqrt(2) * SIZE / 2;
+
+            // Displacement (in px) that the filter applies at a position (u, v in 0..1) of the map.
+            // Same maths as the map below, so hit-testing can undo exactly what the filter did.
+            function disp(u, v) {
+                var dx = (u - 0.5) * SIZE, dy = (v - 0.5) * SIZE, r = Math.sqrt(dx * dx + dy * dy) / maxR;
+                var s = Math.pow(r, EXP), nx = r ? dx / (r * maxR) : 0, ny = r ? dy / (r * maxR) : 0;
+                return [SCALE * ((128 + nx * s * 127) / 255 - 0.5), SCALE * ((128 + ny * s * 127) / 255 - 0.5)];
+            }
+
+            var canvas = document.createElement('canvas');
+            canvas.width = canvas.height = SIZE;
+            var ctx = canvas.getContext('2d'), img = ctx.createImageData(SIZE, SIZE), c = SIZE / 2;
+            for (var y = 0; y < SIZE; y++) {
+                for (var x = 0; x < SIZE; x++) {
+                    var dx = x - c, dy = y - c, d = Math.sqrt(dx * dx + dy * dy) / maxR;
+                    var s = Math.pow(d, EXP), i = (y * SIZE + x) * 4;
+                    img.data[i]     = 128 + (d ? dx / (d * maxR) : 0) * s * 127;
+                    img.data[i + 1] = 128 + (d ? dy / (d * maxR) : 0) * s * 127;
+                    img.data[i + 2] = 128;
+                    img.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(img, 0, 0);
+
+            var map = document.getElementById('crt-bulge-map');
+            map.setAttributeNS('http://www.w3.org/1999/xlink', 'href', canvas.toDataURL());
+
+            var wrap = document.querySelector('.crt-bulge');
+            // Pin the map to the exact pixel size of the warped area so the maths above matches the screen.
+            function fit() {
+                var r = wrap.getBoundingClientRect();
+                map.setAttribute('x', 0); map.setAttribute('y', 0);
+                map.setAttribute('width', r.width); map.setAttribute('height', r.height);
+            }
+            fit();
+            if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+            // The filter moves pixels but not the clickable areas. Work out which element is actually
+            // drawn under the pointer, then click that one instead.
+            var CLICKABLE = 'a[href],button,input,textarea,select,summary,label';
+            function drawnUnder(e) {
+                if (getComputedStyle(wrap).filter === 'none') return null;   // curve is off (phones, ?plain): nothing to correct
+                var r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+                if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
+                var d = disp(x / r.width, y / r.height);
+                var t = document.elementFromPoint(e.clientX + d[0], e.clientY + d[1]);
+                return t && wrap.contains(t) ? t : null;
+            }
+            if (REMAP) {
+                document.addEventListener('click', function (e) {
+                    if (!e.isTrusted) return;
+                    var t = drawnUnder(e), a = t && t.closest(CLICKABLE);
+                    if (!a || a === (e.target.closest && e.target.closest(CLICKABLE))) return;
+                    e.preventDefault(); e.stopPropagation();
+                    if (a.matches('input,textarea,select')) a.focus(); else a.click();
+                }, true);
+                document.addEventListener('mousemove', function (e) {
+                    var t = drawnUnder(e), a = t && t.closest(CLICKABLE);
+                    wrap.style.cursor = !a ? 'default' : a.matches('input,textarea') ? 'text' : 'pointer';
+                });
+            }
+        })();
+        </script>
+        <script>
+        // Runs after the deferred api.js / site.js. All data comes from API (see api.js).
+        document.addEventListener('DOMContentLoaded', function () {
+            var $ = function (i) { return document.getElementById(i); };
+            var id = new URLSearchParams(location.search).get('post');
+            function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+            // Swaps a paragraph for an editor. save(text) must return a Promise of the updated item.
+            function editInPlace(node, current, save) {
+                var wrap = el('div'), box = el('textarea'), msg = el('p', 'form-msg'), bar = el('div', 'item-bar'), ok = el('button', 'btn sm', 'Save'), no = el('button', 'btn sm ghost', 'Cancel');
+                box.value = current; box.rows = 4; ok.type = no.type = 'button'; bar.append(ok, no); wrap.append(box, msg, bar); node.replaceWith(wrap); box.focus();
+                no.addEventListener('click', function () { wrap.replaceWith(node); });
+                ok.addEventListener('click', function () {
+                    ok.disabled = true;
+                    save(box.value).then(function (u) { node.textContent = u.body; wrap.replaceWith(node); })
+                        .catch(function (e) { msg.textContent = e.userMessage || 'Could not save.'; ok.disabled = false; });
+                });
+            }
+            function addReply(r) {
+                var c = el('section', 'card reply'), body = el('p', '', r.body), bar = el('div', 'item-bar');
+                c.append(el('h2', '', JG.who(r.author, r.tag) + (r.isOp ? ' (OP)' : '')), body);
+                bar.appendChild(JG.reportButton('comment', id, r.cid));
+                bar.appendChild(JG.actionButtons(r,
+                    function () { editInPlace(body, r.body, function (t) { r.body = t; return API.posts.updateReply(r.cid, { body: t }); }); },
+                    function () { API.posts.removeReply(r.cid).then(function () { c.remove(); $('count').textContent = $('replies').children.length; }).catch(function (e) { JG.toast(e.userMessage || 'Could not delete.'); }); }));
+                c.appendChild(bar);
+                $('replies').appendChild(c);
+                $('count').textContent = $('replies').children.length;
+            }
+            API.posts.get(id).then(function (th) {
+                if (!th) {
+                    $('t-title').textContent = 'Thread not found';
+                    $('t-meta').textContent = 'That discussion doesn\u2019t exist.';
+                    ['op', 'reply-form'].forEach(function (i) { $(i).remove(); });
+                    document.querySelector('.section-title').remove();
+                    return;
+                }
+                document.title = th.title + ' \u2013 Forums';
+                $('t-title').textContent = th.title;
+                $('t-meta').textContent = 'Posted by ' + JG.who(th.author, th.tag) + ' \u00b7 ' + th.category;
+                if (window.JG) $('op').appendChild(JG.voteBox(th, true));
+                var opBody = el('p', '', th.body), opBar = el('div', 'item-bar');
+                $('op').appendChild(el('span', 'tag', th.category)); $('op').appendChild(opBody);
+                opBar.appendChild(JG.reportButton('post', th.id, th.id));
+                opBar.appendChild(JG.actionButtons(th,
+                    function () { editInPlace(opBody, th.body, function (t) { return API.posts.update(th.id, { title: th.title, body: t, category: th.category }); }); },
+                    function () { API.posts.remove(th.id).then(function () { location.href = 'Forums.html'; }).catch(function (e) { JG.toast(e.userMessage || 'Could not delete.'); }); }));
+                $('op').appendChild(opBar);
+                th.replies.forEach(addReply);
+                if (!API.auth.user()) $('reply-form').insertBefore(el('p', 'hint', 'Posting as Anonymous. A private anonymous ID is attached to your comments so moderators can deal with spam and abuse. Sign in to reply under your name.'), $('reply-form').querySelector('.form-msg'));
+            });
+            $('reply-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var box = $('reply-text'), msg = document.querySelector('#reply-form .form-msg');
+                if (!box) return;
+                API.posts.reply(id, { body: box.value }).then(function (r) { addReply(r); box.value = ''; msg.textContent = ''; })
+                    .catch(function (err) { msg.textContent = err.userMessage || 'Something went wrong.'; });
+            });
+        });
+        </script>
+        <script>
+        // Friendly diagnostics. Adds ?plain to the address to switch the curved-screen effects off while troubleshooting.
+        if (/[?&]plain(=|&|$)/.test(location.search)) document.documentElement.className += ' plain';
+        window.addEventListener('load', function () {
+            var problems = [];
+            if (!window.API || !window.JG) problems.push('The scripts did not load. Make sure <code>js/api.js</code> and <code>js/site.js</code> are in a folder called <code>js</code> next to this page, then reload.');
+            else if (!(API.posts && API.posts.feed && API.reports && JG.reportButton)) problems.push('Your <code>js</code> files look out of date. Replace <code>js/api.js</code> and <code>js/site.js</code> with the latest versions.');
+            else { try { localStorage.setItem('jg:probe', '1'); localStorage.removeItem('jg:probe'); } catch (e) { problems.push('This browser is blocking local storage, so posts and accounts cannot be saved. Allow site data for this page or try another browser.'); } }
+            if (!problems.length) return;
+            var b = document.createElement('div'); b.className = 'site-warning'; b.setAttribute('role', 'alert'); b.innerHTML = problems.join('<br>');
+            document.body.insertBefore(b, document.body.firstChild);
+        });
+        </script>
+    </body>
+</html>
